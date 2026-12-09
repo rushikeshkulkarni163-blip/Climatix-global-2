@@ -29,6 +29,7 @@
         '<button class="btn primary" data-go="company">Search companies</button><button class="btn" data-go="score">See how the score works</button>') +
 
       '<div class="photo-hero"><img src="terminal-film-assets/port.jpg" alt=""><div><small>Demonstration dataset</small><b>' + fmt(p.companies) + ' companies and ' + fmt(p.reports) + ' disclosures, organised in one place.</b></div></div>' +
+      '<div class="callout" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span><b>Published report data — Module 11.</b> 55 real companies across 10 sectors, scored from their own latest sustainability, ESG, integrated and BRSR reports, with every figure linked to its page. The figures on this dashboard remain demonstration data.</span><button class="btn primary sm" data-go="ri/database">Open Report Intelligence</button></div>' +
       '<section class="panel" style="margin-bottom:16px"><div class="panel-h"><h2>How the Terminal Works</h2><div class="sub">From fragmented disclosures to institutional decisions.</div></div><div data-cx-explainer></div></section>' +
 
       '<div class="grid">' +
@@ -127,8 +128,13 @@
     var indById = {};
     s.dims.forEach(function (d) { d.indicators.forEach(function (it) { indById[it.id] = it; }); });
 
+    /* A real-named demo profile links to the company's actual published-report assessment (Module 11). */
+    var REAL = { 'tata-motors': ['tata-motors', 0], reliance: ['reliance-industries', 0], lnt: ['larsen-toubro', 0], mnm: ['mahindra', 0], infosys: ['infosys', 1] }[c.id];
+    var realNote = !c.synthetic && REAL ? '<div class="callout" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span><b>This profile is illustrative.</b> The score and values below are demonstration data, not an assessment of ' + esc(c.name) + '. ' +
+      (REAL[1] ? 'Its latest report is pending retrieval in Module 11.' : 'Its actual published-report assessment, with page-level evidence and a full explanation of the score, is in Module 11.') + '</span>' +
+      '<button class="btn primary sm" data-go="ri/company?c=' + REAL[0] + (REAL[1] ? '' : '&t=why') + '">' + (REAL[1] ? 'See status in Module 11' : 'Open the real assessment') + '</button></div>' : '';
     ctx.root.innerHTML =
-      '<p style="margin-bottom:16px"><button class="linkbtn" data-go="company">← All companies</button></p>' +
+      '<p style="margin-bottom:16px"><button class="linkbtn" data-go="company">← All companies</button></p>' + realNote +
       '<div class="ph"><div><div class="ph-eyebrow">Module 02 · Corporate intelligence profile</div>' +
         '<h1 class="vt-co">' + esc(c.name) + '</h1>' +
         '<p>' + esc(c.overview) + '</p>' +

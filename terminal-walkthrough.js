@@ -27,6 +27,7 @@ window.CXT = (function () {
     government: I('<path d="M8 14s4.5-4 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 10 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/>'),
     impact: I('<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><path d="M8 8l4.5-4.5M12.5 3.5h-2M12.5 3.5v2"/>'),
     plans: I('<path d="M2 8.5V3h5.5L14 9.5 9.5 14z"/><circle cx="5" cy="6" r="0.9"/>'),
+    ri: I('<path d="M3 2h6l3 3v9H3z"/><path d="M9 2v3h3"/><path d="M5.5 11.5V9.5M7.5 11.5V8M9.5 11.5V10"/>'),
     sun: I('<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>'),
     moon: I('<path d="M13 9.5A5.5 5.5 0 0 1 6.5 3 5.5 5.5 0 1 0 13 9.5z"/>')
   };
@@ -42,9 +43,11 @@ window.CXT = (function () {
     { id: 'investor', n: '08', title: 'Investor Intelligence', cap: 'Portfolio overview, comparisons and net zero commitment analysis.' },
     { id: 'government', n: '09', title: 'Government Intelligence', cap: 'Sector, regional and participation aggregates.' },
     { id: 'impact', n: '10', title: 'Sustainability Impact', cap: 'What the research says about targets and climate action, and how companies are progressing.' },
-    { id: 'plans', n: '11', title: 'Access and Plans', cap: 'Complimentary institutional pilots and company subscriptions.' }
+    { id: 'ri', n: '11', title: 'Report Intelligence', cap: 'Real published reports: 55 companies scored for disclosure quality, with page-level evidence.', real: true },
+    { id: 'plans', n: '12', title: 'Access and Plans', cap: 'Complimentary institutional pilots and company subscriptions.' }
   ];
 
+  var REAL_NOTICE = 'Scores and figures in this module are computed from each company’s own published report and link to the cited page. They are Climactix analytical assessments of disclosure quality — not certifications, credit ratings or regulatory ratings.';
   var views = {};
   var state = { company: 'tata-motors', ui: {} };
   var route = { id: 'dashboard', param: null, query: {} }, prevRoute = null;
@@ -350,6 +353,11 @@ window.CXT = (function () {
     });
     if (cur) $('tw-nav-ind').style.transform = 'translateY(' + cur.offsetTop + 'px)';
     $('tw-crumb').innerHTML = '<span class="pre">Climactix Terminal / </span><b>' + m.n + ' ' + esc(m.title) + '</b>';
+    /* Modules 01–10 and 12 run on demonstration data; module 11 holds real published-report data. */
+    var notice = document.querySelector('.tw-notice');
+    notice.classList.toggle('real', !!m.real);
+    $('tw-notice-tag').textContent = m.real ? 'Published report data' : 'Demonstration data';
+    $('tw-notice-txt').textContent = m.real ? REAL_NOTICE : D.meta.notice;
     var i = index(route.id);
     $('tw-prev').disabled = i === 0;
     $('tw-next').disabled = i === MODULES.length - 1;
@@ -387,9 +395,8 @@ window.CXT = (function () {
   }
 
   function start() {
-    $('tw-notice-txt').textContent = D.meta.notice;
     $('tw-nav').innerHTML = '<div class="tw-nav-ind" id="tw-nav-ind"></div><div class="tw-nav-label">Walkthrough</div>' + MODULES.map(function (m, i) {
-      return (i === 5 ? '<div class="tw-nav-label">Institutional views</div>' : i === 9 ? '<div class="tw-nav-label">Research and evidence</div>' : i === 10 ? '<div class="tw-nav-label">Commercial model</div>' : '') +
+      return (i === 5 ? '<div class="tw-nav-label">Institutional views</div>' : i === 9 ? '<div class="tw-nav-label">Research and evidence</div>' : i === 10 ? '<div class="tw-nav-label">Published report data</div>' : i === 11 ? '<div class="tw-nav-label">Commercial model</div>' : '') +
         '<a href="#/' + m.id + '" data-id="' + m.id + '">' + ICON[m.id] + m.title + '<span class="n">' + m.n + '</span></a>';
     }).join('');
     setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
@@ -406,17 +413,23 @@ window.CXT = (function () {
     // Global search
     var q = $('tw-q'), box = $('tw-results');
     function showResults() {
-      var res = D.search(q.value);
-      box.innerHTML = res.length ? res.map(function (c) {
+      var res = D.search(q.value), real = window.CXRI ? window.CXRI.search(q.value) : [];
+      box.innerHTML = (real.length ? '<div class="grp">Published reports · real data</div>' + real.map(function (c) {
+        return '<button type="button" data-go="ri/company?c=' + c.id + '"><span><b>' + esc(c.name) + '</b></span><small>' + esc(c.sector) + ' · ' + esc(c.country) + (c.pending ? ' · report pending' : ' · ' + esc(c.report.fy)) + '</small></button>';
+      }).join('') : '') + (res.length ? (real.length ? '<div class="grp">Demonstration dataset</div>' : '') + res.map(function (c) {
         return '<button type="button" data-go="company/' + c.id + '"><span><b>' + esc(c.name) + '</b></span><small>' + esc(c.industry) + ' · ' + esc(c.city) + (c.synthetic ? ' · synthetic' : '') + '</small></button>';
-      }).join('') : '<div class="none">No company in the demonstration dataset matches “' + esc(q.value) + '”.</div>';
+      }).join('') : real.length ? '' : '<div class="none">No company matches “' + esc(q.value) + '”.</div>');
       box.hidden = false;
     }
     q.addEventListener('input', showResults);
     q.addEventListener('focus', showResults);
     q.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { box.hidden = true; q.blur(); }
-      if (e.key === 'Enter') { var r = D.search(q.value); if (r.length) { box.hidden = true; q.value = ''; go('company/' + r[0].id); } }
+      if (e.key === 'Enter') {
+        var rr = window.CXRI ? window.CXRI.search(q.value) : [], r = D.search(q.value);
+        if (rr.length) { box.hidden = true; q.value = ''; go('ri/company?c=' + rr[0].id); }
+        else if (r.length) { box.hidden = true; q.value = ''; go('company/' + r[0].id); }
+      }
     });
     document.addEventListener('click', function (e) {
       if (!e.target.closest('.tw-search')) box.hidden = true;

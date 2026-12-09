@@ -8,6 +8,8 @@ import { ROLE_LABEL } from "@/lib/cxt/format";
 import { Loading, MeContext, ToastProvider, can, entitled } from "./ui";
 
 const IMMERSIVE = ["/console/earth"];
+/** Email of a synthetic demo user to sign in as automatically (local preview only). */
+const AUTO_DEV_LOGIN = process.env.NODE_ENV !== "production" ? (process.env.NEXT_PUBLIC_CX_AUTO_DEV_LOGIN ?? "") : "";
 const PUBLIC = ["/console/login", "/console/accept-invite", "/console/reset-password", "/console/forgot-password"];
 
 type NavItem = { href: string; label: string; show: (me: Me) => boolean };
@@ -22,6 +24,13 @@ const NAV: NavGroup[] = [
     { href: "/console/portfolios", label: "Portfolios", show: (m) => can(m, "portfolio.manage") },
     { href: "/console/sectors", label: "Sector intelligence", show: (m) => can(m, "sector.aggregate") },
     { href: "/console/admin/methodology", label: "Scoring methodology", show: (m) => !can(m, "admin.dashboard") },
+  ] },
+  { group: "Report intelligence", items: [
+    { href: "/console/reports", label: "Report database", show: () => true },
+    { href: "/console/reports/scores", label: "Score terminal", show: () => true },
+    { href: "/console/reports/sectors", label: "Sector benchmarks", show: () => true },
+    { href: "/console/reports/investor", label: "Investor intelligence", show: () => true },
+    { href: "/console/reports/compare", label: "Compare reports", show: () => true },
   ] },
   { group: "Company", items: [
     { href: "/console/assessment", label: "Assessment portal", show: (m) => m.user.role === "company_admin" },
@@ -50,6 +59,7 @@ export default function ConsoleShell({ children }: { children: React.ReactNode }
   // Set only once /auth/me has actually answered for the current page; guards
   // against redirecting on the state left over from the sign-in page.
   const checked = useRef(false);
+  const autoTried = useRef(false);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
 
@@ -71,8 +81,18 @@ export default function ConsoleShell({ children }: { children: React.ReactNode }
     if (!isPublic) { setState("loading"); reload(); }
   }, [isPublic, reload]);
   useEffect(() => {
-    if (!isPublic && state === "anon" && checked.current) router.replace(`/console/login?next=${encodeURIComponent(path)}`);
-  }, [isPublic, state, path, router]);
+    if (isPublic || state !== "anon" || !checked.current) return;
+    // Local preview only: sign in automatically as a synthetic demo user instead of showing the
+    // login page. Never active in production builds, and the Terminal API refuses dev login in production.
+    if (AUTO_DEV_LOGIN && !autoTried.current) {
+      autoTried.current = true;
+      api.post("/auth/dev-login", { email: AUTO_DEV_LOGIN })
+        .then(() => reload())
+        .catch(() => router.replace(`/console/login?next=${encodeURIComponent(path)}`));
+      return;
+    }
+    router.replace(`/console/login?next=${encodeURIComponent(path)}`);
+  }, [isPublic, state, path, router, reload]);
   useEffect(() => setOpen(false), [path]);
 
   if (isPublic) {

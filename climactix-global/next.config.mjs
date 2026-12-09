@@ -21,7 +21,14 @@ const nextConfig = {
   async rewrites() {
     const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
     const TERMINAL_API = process.env.TERMINAL_API_URL ?? "http://localhost:8100";
+    const SRI_API = process.env.SRI_API_URL ?? "http://localhost:8200";
     return [
+      // Sustainability Report Intelligence service (sustainability_intel/): same-origin so the
+      // Terminal session cookie reaches it and can be validated against the Terminal service.
+      {
+        source: "/sri-api/:path*",
+        destination: `${SRI_API}/api/v1/:path*`,
+      },
       // Climactix Terminal service: same-origin so its httpOnly session cookie applies.
       {
         source: "/cxt-api/:path*",
