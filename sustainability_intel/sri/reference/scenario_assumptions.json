@@ -1,0 +1,45 @@
+{
+ "_about": "VECTOR scenario assumptions (Climactix modelling assumptions, user-editable in the Terminal). Pathway names follow the NGFS scenario families for orientation only. The carbon prices below are Climactix assumptions chosen to span the range discussed in public scenario literature; they are NOT NGFS or IEA model output. Replace them with licensed NGFS Phase V (or IEA WEO) paths when that dataset is integrated (see DATA_GAP_REPORT).",
+ "version": "vector-assumptions-1.0",
+ "currency": "USD",
+ "price_unit": "USD per tCO2e (real, flat)",
+ "years": [2026, 2030, 2035, 2040, 2045, 2050],
+ "scenarios": [
+  {"id": "nz15", "name": "1.5°C — orderly transition", "family": "NGFS 'Net Zero 2050' family", "temperature": "1.5°C",
+   "prices": [75, 140, 175, 205, 230, 250],
+   "narrative": "Immediate, coordinated policy action; carbon prices rise quickly and broadly."},
+  {"id": "b2", "name": "Below 2°C — orderly transition", "family": "NGFS 'Below 2°C' family", "temperature": "<2°C",
+   "prices": [50, 90, 120, 150, 175, 200],
+   "narrative": "Gradual tightening of climate policy; moderate carbon prices."},
+  {"id": "dt", "name": "2°C — delayed, disorderly transition", "family": "NGFS 'Delayed transition' family", "temperature": "~2°C",
+   "prices": [15, 25, 140, 220, 260, 300],
+   "narrative": "Little new action until 2030, then abrupt policy tightening and steep prices."},
+  {"id": "cp3", "name": "~3°C — current policies", "family": "NGFS 'Current Policies' family", "temperature": "~3°C",
+   "prices": [20, 25, 30, 35, 40, 45],
+   "narrative": "Only policies already implemented; low transition cost, highest physical risk (physical damages not modelled here)."}
+ ],
+ "defaults": {
+  "scenario": "nz15",
+  "coverage_pct": 100,
+  "pass_through_pct": 0,
+  "include_scope2": true,
+  "emissions_path": "flat",
+  "discount_rate_pct": 8,
+  "horizon_end": 2050
+ },
+ "parameters": {
+  "coverage_pct": "Share of Scope 1 (and Scope 2, if included) emissions assumed to be priced. 100% gives gross exposure — an upper bound before free allocation, exemptions or jurisdiction differences.",
+  "pass_through_pct": "Share of the carbon cost recovered from customers through prices. 0% gives gross margin exposure.",
+  "include_scope2": "Scope 2 emissions are priced indirectly through electricity prices; included at the same scenario price.",
+  "emissions_path": "'flat': reported emissions held constant (no-action baseline). 'commitment': straight line from reported emissions to zero at the company's stated net-zero year — the company's commitment, not a forecast; residual emissions and offsets ignored.",
+  "discount_rate_pct": "Discount rate for present values in the transition Climate VaR proxy.",
+  "horizon_end": "Last year of the present-value horizon."
+ },
+ "not_modelled": [
+  "Physical damages to assets and revenue (requires asset geolocation and hazard damage functions)",
+  "Demand shifts and revenue reallocation between products (requires product-level revenue)",
+  "Free allocation, exemptions and jurisdiction-specific prices (requires plant-level ETS data)",
+  "Financed / insured emissions for banks and insurers (requires loan and underwriting books)",
+  "Company abatement costs and transition capex (only shown where disclosed)"
+ ]
+}

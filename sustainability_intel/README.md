@@ -7,9 +7,15 @@ The pipeline builds the Climactix Sustainability Intelligence Repository and ser
 .venv/bin/python -m sri.fetch          # download sources.json reports (robots.txt, rate-limited, identity + doc-type checks)
 .venv/bin/python -m sri.run_extract    # text, disclosures, figures → 04_ESG_Disclosure_Data/raw
 .venv/bin/python -m sri.build          # apply review → score → benchmark → SQLite, CSV, Excel, scorecards
-.venv/bin/python -m pytest -q tests    # 21 tests
-SRI_AUTH_MODE=terminal .venv/bin/uvicorn sri.api:app --port 8200
+.venv/bin/python -m sri.export_static  # Module 11 bundle → terminal-report-data.json
+.venv/bin/python -m sri.intel.reference fetch   # ECB FX + ND-GAIN → 12_Reference_Data (once / to refresh)
+.venv/bin/python -m sri.intel.build    # Climate Intelligence OS → DB tables, 13_Intelligence_OS, terminal-intel-data.json
+.venv/bin/python -m sri.intel.validate # → VALIDATION_REPORT.md
+.venv/bin/python -m pytest -q tests    # 42 tests
+SRI_AUTH_MODE=terminal .venv/bin/uvicorn sri.api:app --port 8200   # /api/v1/... and /api/v1/intel/...
 ```
+
+The intelligence layer (`sri/intel/`, ORBIT · VECTOR · PRISM · ATLAS · PULSE · SIGNAL · LEDGER · NEXUS and the Climate Intelligence Score) is described in [docs/INTELLIGENCE_OS.md](docs/INTELLIGENCE_OS.md).
 
 | Module | Role |
 |---|---|
@@ -23,5 +29,8 @@ SRI_AUTH_MODE=terminal .venv/bin/uvicorn sri.api:app --port 8200
 | `sri/scoring.py` | Climactix disclosure score (methodology in `05_Climactix_Scoring/`) |
 | `sri/build.py` | Benchmarks, SQLite (12 tables), exports |
 | `sri/api.py` | FastAPI read API (see `10_API_Integration/README.md`) |
+| `sri/review/financials_verified.json` | Analyst-verified revenue, EBITDA, operating profit and ETS coverage (verbatim-row check) |
+| `sri/reference/` | Regulatory register, VECTOR scenario assumptions, sector profiles (versioned Climactix references) |
+| `sri/intel/` | Intelligence layer: profile, evidence, products, CIS, build, validate, API — see docs/INTELLIGENCE_OS.md |
 
 To add a pending report: place the official PDF in the repository, or fix its URL in `sources.json`, then rerun fetch, run_extract and build. Review its GHG rows with `python -m sri.review_tool <id> "scope [123]"` and add verified entries to `ghg_verified.json`.

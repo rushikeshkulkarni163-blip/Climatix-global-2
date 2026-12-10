@@ -554,3 +554,7 @@ def health():
 
 app.include_router(r, prefix="/api/v1")
 app.include_router(r, prefix="/api", include_in_schema=False)
+
+from .intel.api import router as intel_router  # noqa: E402  (imports helpers defined above)
+
+app.include_router(intel_router, prefix="/api/v1")

@@ -22,11 +22,11 @@ from .taxonomy import DIM_NAME, DIMENSIONS, FRAMEWORKS, IND, SECTOR_MODULES
 RAW = config.DISCLOSURES / "raw"
 REVIEW = Path(__file__).with_name("review") / "ghg_verified.json"
 REJECTED = Path(__file__).with_name("review") / "auto_rejected.json"
-GHG_KEYS = {"scope1", "scope2", "scope2_market", "scope2_location", "scope3", "total_ghg"}
+GHG_KEYS = {"scope1", "scope2", "scope2_market", "scope2_location", "scope3", "total_ghg", "scope12"}
 NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 METRIC_LABEL = {
     "scope1": "Scope 1 GHG emissions", "scope2": "Scope 2 GHG emissions (method not stated)", "scope2_market": "Scope 2 GHG emissions (market-based)",
-    "scope2_location": "Scope 2 GHG emissions (location-based)", "scope3": "Scope 3 GHG emissions", "total_ghg": "Total GHG emissions",
+    "scope2_location": "Scope 2 GHG emissions (location-based)", "scope3": "Scope 3 GHG emissions", "total_ghg": "Total GHG emissions", "scope12": "Scope 1+2 GHG emissions (combined as reported)",
     "energy": "Total energy consumption", "water_withdrawal": "Water withdrawal", "water_consumption": "Water consumption",
     "waste_generated": "Total waste generated",
 }

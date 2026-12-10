@@ -18,7 +18,7 @@
   var DATA = null, BY = {}, loading = null, failed = null;
 
   function load() {
-    if (!loading) loading = fetch('terminal-report-data.json?v=5', { cache: 'force-cache' }).then(function (r) {
+    if (!loading) loading = fetch('terminal-report-data.json?v=6', { cache: 'force-cache' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (d) {
@@ -135,7 +135,7 @@
       ['5', 'Score', 'Each indicator earns credit for evidence quality; dimension scores are weighted into the 1–100 Climactix Score with an AAA–CCC grade. Missing data is a separate penalty, never zero emissions.', 'avg ' + t.average],
       ['6', 'Explain', 'Every point lost is attributed to an indicator; the path to the next grade, framework coverage and lender/insurer/investor views are generated from the same arithmetic.', 'per company'],
       ['7', 'Serve', 'Results load into this module: database, company profiles, score terminal, sector benchmarks, investor screen and comparison — each figure linked back to its page in the official PDF.', 'Module 11']];
-    return '<div class="callout" style="margin-bottom:16px"><b>How published reports reach this Terminal.</b> Modules 01–10 illustrate the product on demonstration data. Module 11 runs the same flow on real reports: the pipeline below turns each PDF into evidence, scores and explanations.</div>' +
+    return '<div class="callout" style="margin-bottom:16px"><b>How published reports reach this Terminal.</b> Modules 01–10 illustrate the product on demonstration data. Module 11 runs the same flow on real reports: the pipeline below turns each PDF into evidence, scores and explanations. Modules 12–21 (Climate Intelligence OS) build ORBIT, VECTOR, PRISM, ATLAS, PULSE, SIGNAL, LEDGER and NEXUS on the same company records. <button class="linkbtn" data-go="intel">Open the Climate Intelligence OS</button></div>' +
       '<div class="grid">' + steps.map(function (x) {
         return '<section class="panel c3"><div class="panel-b"><div class="kpi-l"><span>Step ' + x[0] + ' · ' + x[1] + '</span></div><div class="kpi-v md num" style="font-size:20px">' + esc(x[3]) + '</div><p class="note" style="margin-top:8px">' + esc(x[2]) + '</p></div></section>';
       }).join('') + '</div>' +
@@ -170,7 +170,7 @@
     ui.last = c.id; ui.tab = tab;
     var picker = '<select class="select" data-co aria-label="Company">' + DATA.companies.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (x) {
       return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.name) + (x.pending ? ' (pending)' : '') + '</option>'; }).join('') + '</select>';
-    var head = '<section class="panel" style="margin-bottom:16px"><div class="frow"><span>Company</span><div class="toolbar">' + picker + (c.report.url ? '<a class="btn sm" href="' + esc(c.report.url) + '" target="_blank" rel="noopener">Open official report</a>' : '') + '</div></div></section>';
+    var head = '<section class="panel" style="margin-bottom:16px"><div class="frow"><span>Company</span><div class="toolbar">' + picker + (c.report.url ? '<a class="btn sm" href="' + esc(c.report.url) + '" target="_blank" rel="noopener">Open official report</a>' : '') + (c.pending ? '' : '<button class="btn sm primary" data-go="intel?c=' + c.id + '">Open in Climate Intelligence OS →</button>') + '</div></div></section>';
     if (c.pending) return head + '<section class="panel"><div class="empty"><b>' + esc(c.name) + ' — report pending retrieval.</b><br>' + esc(c.pending) + '. The company is recorded with its official source and is not scored. ' + (c.report.url ? '<a class="linkbtn" href="' + esc(c.report.url) + '" target="_blank" rel="noopener">Official source</a>' : '') + '</div></section>';
     var s = c.score, I = {}; c.ind.forEach(function (r) { I[r[0]] = r; });
     var hero = '<section class="panel" style="margin-bottom:16px"><div class="panel-b" style="display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:24px;align-items:center" data-ri-hero>' +
