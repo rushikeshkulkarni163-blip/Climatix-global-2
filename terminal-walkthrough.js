@@ -38,6 +38,7 @@ window.CXT = (function () {
     signal: I('<path d="M8 13.5V9"/><circle cx="8" cy="7.5" r="1.3"/><path d="M5 10.5a4 4 0 0 1 0-6M11 4.5a4 4 0 0 1 0 6M3 12.5a7 7 0 0 1 0-10M13 2.5a7 7 0 0 1 0 10"/>'),
     nexus: I('<rect x="2" y="2" width="4" height="4" rx="1"/><rect x="10" y="2" width="4" height="4" rx="1"/><rect x="6" y="10" width="4" height="4" rx="1"/><path d="M4 6v2h8V6M8 8v2"/>'),
     brief: I('<path d="M4 2h6l3 3v9H4z"/><path d="M10 2v3h3M6 8h5M6 10.5h5M6 5.5h2"/>'),
+    impactintel: I('<path d="M2 13.5h12"/><path d="M3.5 11V8M6.5 11V5.5M9.5 11V7M12.5 11V3"/><path d="M2.5 6.5l3-3 3 2 5-3.5"/>'),
     sun: I('<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>'),
     moon: I('<path d="M13 9.5A5.5 5.5 0 0 1 6.5 3 5.5 5.5 0 1 0 13 9.5z"/>')
   };
@@ -54,7 +55,7 @@ window.CXT = (function () {
     { id: 'government', n: '09', title: 'Government Intelligence', cap: 'Sector, regional and participation aggregates.' },
     { id: 'impact', n: '10', title: 'Sustainability Impact', cap: 'What the research says about targets and climate action, and how companies are progressing.' },
     { id: 'ri', n: '11', title: 'Report Intelligence', cap: 'Real published reports: 55 companies scored for disclosure quality, with page-level evidence.', real: true },
-    { id: 'intel', n: '12', title: 'Climate Intelligence Profile', cap: 'Select a company: one record feeds eight products and the Climate Intelligence Score.', real: true, os: true },
+    { id: 'intel', n: '12', title: 'Climate Intelligence Profile', cap: 'Select a company: one record feeds eight products and the impact-driven Climactix Score.', real: true, os: true },
     { id: 'prism', n: '13', title: 'PRISM™ Disclosure', cap: 'Review disclosures: each claim checked against evidence in the same report.', real: true, os: true },
     { id: 'orbit', n: '14', title: 'ORBIT™ Climate Risk', cap: 'Assess climate risk: exposure, preparedness and residual physical and transition risk.', real: true, os: true },
     { id: 'vector', n: '15', title: 'VECTOR™ Scenarios', cap: 'Run scenarios: carbon-price pathways transmitted to revenue and EBITDA.', real: true, os: true },
@@ -64,7 +65,8 @@ window.CXT = (function () {
     { id: 'signal', n: '19', title: 'SIGNAL™ Regulatory', cap: 'Dated regulatory exposure and historical disclosure alerts.', real: true, os: true },
     { id: 'nexus', n: '20', title: 'NEXUS™ Data Infrastructure', cap: 'Provenance, data quality, lineage and audit history.', real: true, os: true },
     { id: 'brief', n: '21', title: 'Decision Brief', cap: 'Generate decision intelligence: one printable brief across the products.', real: true, os: true },
-    { id: 'plans', n: '22', title: 'Access and Plans', cap: 'Complimentary institutional pilots and company subscriptions.' }
+    { id: 'impactintel', n: '22', title: 'Company Impact Intelligence', cap: 'What a company reported, what it means, the impact it creates and how it compares with sector peers.', real: true, os: true },
+    { id: 'plans', n: '23', title: 'Access and Plans', cap: 'Complimentary institutional pilots and company subscriptions.' }
   ];
 
   var REAL_NOTICE = 'Scores and figures in this module are computed from each company’s own published report and link to the cited page. They are Climactix analytical assessments of disclosure quality — not certifications, credit ratings or regulatory ratings.';
@@ -374,11 +376,14 @@ window.CXT = (function () {
     });
     if (cur) $('tw-nav-ind').style.transform = 'translateY(' + cur.offsetTop + 'px)';
     $('tw-crumb').innerHTML = '<span class="pre">Climactix Terminal / </span><b>' + m.n + ' ' + esc(m.title) + '</b>';
-    /* Modules 01–10 and 22 run on demonstration data; 11–21 hold real published-report data. */
+    /* Modules 01–10 and 23 run on demonstration data; 11–22 hold real published-report data. */
     var notice = document.querySelector('.tw-notice');
-    notice.classList.toggle('real', !!m.real);
-    $('tw-notice-tag').textContent = m.os ? 'Published data · modelled outputs labelled' : m.real ? 'Published report data' : 'Demonstration data';
-    $('tw-notice-txt').textContent = m.os ? OS_NOTICE : m.real ? REAL_NOTICE : D.meta.notice;
+    /* Module 03 for a real-named company shows its impact score from the published report, not demo data. */
+    var realScore = route.id === 'score' && window.CXScoreReal && window.CXScoreReal.handles(D.company(state.company));
+    var os = m.os || realScore;
+    notice.classList.toggle('real', !!(m.real || realScore));
+    $('tw-notice-tag').textContent = os ? 'Published data · modelled outputs labelled' : m.real ? 'Published report data' : 'Demonstration data';
+    $('tw-notice-txt').textContent = os ? OS_NOTICE : m.real ? REAL_NOTICE : D.meta.notice;
     var i = index(route.id);
     $('tw-prev').disabled = i === 0;
     $('tw-next').disabled = i === MODULES.length - 1;
@@ -417,7 +422,7 @@ window.CXT = (function () {
 
   function start() {
     $('tw-nav').innerHTML = '<div class="tw-nav-ind" id="tw-nav-ind"></div><div class="tw-nav-label">Walkthrough</div>' + MODULES.map(function (m, i) {
-      return (i === 5 ? '<div class="tw-nav-label">Institutional views</div>' : i === 9 ? '<div class="tw-nav-label">Research and evidence</div>' : i === 10 ? '<div class="tw-nav-label">Published report data</div>' : i === 11 ? '<div class="tw-nav-label">Climate Intelligence OS · published data</div>' : i === 21 ? '<div class="tw-nav-label">Commercial model</div>' : '') +
+      return (i === 5 ? '<div class="tw-nav-label">Institutional views</div>' : i === 9 ? '<div class="tw-nav-label">Research and evidence</div>' : i === 10 ? '<div class="tw-nav-label">Published report data</div>' : i === 11 ? '<div class="tw-nav-label">Climate Intelligence OS · published data</div>' : i === 22 ? '<div class="tw-nav-label">Commercial model</div>' : '') +
         '<a href="#/' + m.id + '" data-id="' + m.id + '">' + ICON[m.id] + m.title + '<span class="n">' + m.n + '</span></a>';
     }).join('');
     setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');

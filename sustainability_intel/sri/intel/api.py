@@ -14,10 +14,10 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field, field_validator
 
 from ..api import ApiError, authed, one, rows
-from . import cis, reference, vector
+from . import benchmark, cis, impact, reference, vector
 
 router = APIRouter(dependencies=[Depends(authed)], prefix="/intel", tags=["Climate Intelligence OS"])
-PRODUCTS = ("orbit", "vector", "prism", "atlas", "signal", "ledger", "nexus")
+PRODUCTS = ("impact", "orbit", "vector", "prism", "atlas", "signal", "ledger", "nexus")
 J = lambda s: json.loads(s) if s else None
 
 
@@ -37,7 +37,8 @@ def _cis(cid: str) -> dict | None:
     if not r:
         return None
     return {"score": r["score"], "grade": r["grade"], "rated": bool(r["rated"]), "rated_weight_pct": r["rated_weight_pct"], "confidence": r["confidence"],
-            "confidence_band": r["confidence_band"], "methodology_version": r["methodology_version"], "dimensions": J(r["dimensions_json"]), "computed_at": r["computed_at"]}
+            "confidence_band": r["confidence_band"], "methodology_version": r["methodology_version"], "dimensions": J(r["dimensions_json"]),
+            "impact_sector": r["impact_sector"], "benchmark_category": r["benchmark_category"], "category_basis": r["category_basis"], "computed_at": r["computed_at"]}
 
 
 @router.get("/companies", summary="Companies with Climate Intelligence Score and product headlines")
@@ -156,8 +157,13 @@ def sources():
 
 @router.get("/methodology", summary="CIS methodology, scenario assumptions and regulatory register")
 def methodology():
-    return {"cis": {"version": cis.VERSION, "dimensions": [{"key": k, "name": n, "weight": w} for k, n, w in cis.DIMENSIONS], "quality_factors": cis.QUALITY,
-                    "rules": {"dimension_min_coverage": cis.DIM_MIN_COVERAGE, "overall_min_coverage": cis.OVERALL_MIN_COVERAGE, "hard_data_dimensions": list(cis.HARD_DATA)}},
+    return {"cis": {"version": cis.VERSION, "dimensions": [{"key": k, "name": n, "default_weight": w} for k, n, w in cis.DIMENSIONS], "quality_factors": cis.QUALITY,
+                    "anchors": {k: {"lo": a[0], "hi": a[1], "unit": a[2]} for k, a in cis.ANCHORS.items()},
+                    "rules": {"dimension_min_coverage": cis.DIM_MIN_COVERAGE, "overall_min_coverage": cis.OVERALL_MIN_COVERAGE,
+                              "performance_required": list(cis.PERF_REQUIRED), "readiness_cap": cis.READINESS_CAP,
+                              "publication": "rated weight ≥ 70%, Environmental Performance rated, and Efficiency or Transition rated",
+                              "disclosure_weight": 0, "category_floors": {"industry_leader": benchmark.LEADER_FLOOR, "above_average": benchmark.ABOVE_FLOOR}}},
+            "sector_models_version": impact.models()["version"],
             "scenario_assumptions": reference.assumptions(), "regulatory_register": reference.register()}
 
 
@@ -171,3 +177,33 @@ def lineage(company_id: str, metric: Optional[str] = Query(None)):
     for r in rows(sql + " ORDER BY metric, step_no", args):
         out.setdefault(r["metric"], []).append({"step": r["step"], "detail": r["detail"]})
     return {"company_id": company_id, "lineage": out}
+
+
+@router.get("/impact/{company_id}", summary="Company impact intelligence: verified performance, impact pathways, benchmark, actions")
+def company_impact(company_id: str):
+    _company(company_id)
+    r = one("SELECT output_json FROM product_outputs WHERE company_id = ? AND product = 'impact'", (company_id,))
+    if not r:
+        raise ApiError(404, "impact_not_available", f"No impact record for '{company_id}' (report pending).")
+    metrics = rows("""SELECT metric, fiscal_year, value, unit, kind, verification_status, value_as_reported, page, basis, note FROM impact_metrics
+                      WHERE company_id = ? ORDER BY metric, fiscal_year""", (company_id,))
+    return {"company_id": company_id, "score": _cis(company_id), "impact": J(r["output_json"]), "metrics_table": metrics,
+            "label": "Reported, calculated, modelled, sensitivity and external values are labelled by 'kind'. Modelled values are not forecasts or realised outcomes."}
+
+
+@router.get("/benchmarks", summary="Sector benchmarks on verified performance (sample adequacy labelled)")
+def benchmarks(sector: Optional[str] = Query(None, description="Impact-sector key, e.g. power, metals_steel")):
+    sql, args = "SELECT * FROM impact_benchmarks", ()
+    if sector:
+        if sector not in impact.models()["sectors"]:
+            raise ApiError(404, "sector_not_found", f"Unknown impact sector '{sector}'.")
+        sql, args = sql + " WHERE sector = ?", (sector,)
+    out = [{**{k: v for k, v in b.items() if k != "values_json"}, "values": J(b["values_json"])} for b in rows(sql + " ORDER BY sector, metric", args)]
+    cats = rows("SELECT company_id, impact_sector, score, grade, benchmark_category, category_basis FROM cis_scores" + (" WHERE impact_sector = ?" if sector else ""), args)
+    return {"adequacy_rules": {"full": f"n ≥ {benchmark.FULL}", "provisional": f"n = {benchmark.PROVISIONAL}–{benchmark.FULL - 1}", "pairwise": "n = 2", "none": "n ≤ 1"},
+            "metrics": out, "categories": cats}
+
+
+@router.get("/sector-models", summary="Sector impact methodology (20 sectors)")
+def sector_models():
+    return impact.models()

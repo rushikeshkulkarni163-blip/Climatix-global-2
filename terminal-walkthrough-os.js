@@ -17,7 +17,7 @@
     ['intel', 'Profile', 'Climate Intelligence Score and product summary'],
     ['prism', 'PRISM™', 'Disclosure & credibility'], ['orbit', 'ORBIT™', 'Climate risk'], ['vector', 'VECTOR™', 'Scenarios'],
     ['ledger', 'LEDGER™', 'Financial'], ['atlas', 'ATLAS™', 'Value chain'], ['pulse', 'PULSE™', 'Portfolio'],
-    ['signal', 'SIGNAL™', 'Regulatory'], ['nexus', 'NEXUS™', 'Data & lineage'], ['brief', 'Brief', 'Decision brief']];
+    ['signal', 'SIGNAL™', 'Regulatory'], ['nexus', 'NEXUS™', 'Data & lineage'], ['impactintel', 'Impact', 'Company impact intelligence and sector benchmark'], ['brief', 'Brief', 'Decision brief']];
 
   /* ── shared helpers (exported on window.CXOSV for part 2) ─────── */
   var KIND = {
@@ -80,7 +80,7 @@
     }).join('') + '</select>';
     var ctxbar = '<section class="panel os-ctx"><div class="os-ctx-r">' +
       '<div class="os-ctx-co">' + picker + '<span class="note">' + esc(c.subsector) + ' · ' + esc(c.country) + ' · ' + esc(c.report.type) + ' (' + esc(c.report.fy) + ')</span></div>' +
-      '<div class="toolbar"><span class="os-cis" data-tip="Climactix Climate Intelligence Score (cis-1.0)">CIS ' + (c.cis.rated ? '<b class="num">' + c.cis.score + '</b>' : '<b>NR</b>') + gradeOf(c) + '</span>' + conf(c) +
+      '<div class="toolbar"><span class="os-cis" data-tip="' + esc('Climactix Score (' + c.cis.version + '): impact-driven, sector-weighted. ' + (c.impact && c.impact.category && c.impact.category.category ? 'Benchmark: ' + c.impact.category.category + (c.impact.category.provisional ? ' (provisional)' : '') + '.' : '')) + '">CIS ' + (c.cis.rated ? '<b class="num">' + c.cis.score + '</b>' : '<b>NR</b>') + gradeOf(c) + '</span>' + conf(c) +
       (c.report.url ? '<a class="btn sm" href="' + esc(c.report.url) + '" target="_blank" rel="noopener">Official report</a>' : '') + '</div></div>' +
       '<nav class="os-prod" aria-label="Climactix products">' + PRODUCTS.map(function (p) {
         return '<button type="button" data-go="' + p[0] + '?c=' + c.id + '" aria-current="' + (p[0] === id ? 'page' : 'false') + '" data-tip="' + esc(p[2]) + '">' + esc(p[1]) + '</button>';
@@ -126,7 +126,7 @@
         (s.rated ? '' : '<div class="callout plain" style="margin-bottom:12px"><b>Not rated.</b> ' + esc(s.not_rated_reason) + ' Dimension scores below are shown for transparency; no overall score is published.</div>') +
         '<div class="grid" style="margin:0"><div class="c6"><div class="kpi-l"><span>Key positive factors</span></div><ul class="os-list">' + (s.positives.length ? s.positives.map(function (x) { return '<li><span class="chip os-t-' + x.type + '">' + TYPE_LABEL[x.type] + '</span> ' + esc(x.label) + ' <b class="num">' + Math.round(x.value) + '</b></li>'; }).join('') : '<li class="muted">None scoring 65 or above</li>') + '</ul></div>' +
         '<div class="c6"><div class="kpi-l"><span>Key risk factors</span></div><ul class="os-list">' + (s.risks.length ? s.risks.map(function (x) { return '<li><span class="chip os-t-' + x.type + '">' + TYPE_LABEL[x.type] + '</span> ' + esc(x.label) + ' <b class="num">' + Math.round(x.value) + '</b></li>'; }).join('') : '<li class="muted">None scoring below 50</li>') + '</ul></div></div>' +
-        '<p class="note" style="margin-top:8px">' + esc(s.label) + ' Disclosure quality (Module 11 score ' + c.sri.overall + ', ' + c.sri.band + ') carries 10% of the weight. <button class="linkbtn" data-go="ri/company?c=' + c.id + '">Open the disclosure assessment</button></p></div></div></section>';
+        '<p class="note" style="margin-top:8px">' + esc(s.label) + ' Disclosure quality (Module 11 score ' + c.sri.overall + ', ' + c.sri.band + ') is shown for context and carries no weight. <button class="linkbtn" data-go="ri/company?c=' + c.id + '">Open the disclosure assessment</button> · <button class="linkbtn" data-go="impactintel?c=' + c.id + '">Open the impact report</button></p></div></div></section>';
       var tabs = '<div class="tabs" role="tablist">' + [['profile', 'Products'], ['score', 'Score breakdown'], ['method', 'Methodology']].map(function (t) {
         return '<button role="tab" data-go="intel?c=' + c.id + '&t=' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
       var body;
@@ -139,20 +139,20 @@
           s.dimensions.map(function (x) {
             return '<section class="panel" style="margin-bottom:16px"><div class="panel-h"><h3>' + esc(x.name) + '</h3><div class="sub">' + Math.round(x.weight * 100) + '% of the CIS · ' + (x.rated ? 'score ' + x.score : 'not rated') + '</div></div><div class="panel-b flush tblw"><table class="tbl"><thead><tr><th>Indicator</th><th>Type</th><th class="r">Weight</th><th>Score</th><th>Data</th><th>Basis</th></tr></thead><tbody>' +
               x.indicators.map(function (i) {
-                return '<tr><td><span class="co" style="font-weight:500">' + esc(i.label) + '<small>' + esc(i.source) + '</small></span></td><td><span class="chip os-t-' + i.type + '">' + TYPE_LABEL[i.type] + '</span></td><td class="r">' + i.weight + '</td><td>' + X.meter(i.value == null ? null : Math.round(i.value)) + '</td><td>' + kind(i.value == null ? 'not_available' : i.quality) + '</td><td class="note" style="max-width:420px">' + esc(i.basis) + '</td></tr>';
+                return '<tr><td><span class="co" style="font-weight:500">' + esc(i.label) + '<small>' + esc(i.source) + '</small></span></td><td><span class="chip os-t-' + i.type + '">' + TYPE_LABEL[i.type] + '</span></td><td class="r">' + (i.weight <= 1 ? Math.round(i.weight * 100) + '%' : i.weight) + (i.na ? ' <span class="chip dot" data-tip="Fewer than three comparable peers: excluded from coverage, still lowers confidence.">Benchmark limitation</span>' : '') + '</td><td>' + X.meter(i.value == null ? null : Math.round(i.value)) + '</td><td>' + kind(i.value == null ? 'not_available' : i.quality) + '</td><td class="note" style="max-width:420px">' + esc(i.basis) + '</td></tr>';
               }).join('') + '</tbody></table></div></section>';
           }).join('');
       } else if (tab === 'method') {
-        body = '<div class="grid">' + C.card({ cls: 'c5', title: 'Dimension weights', sub: 'Disclosure quality is deliberately a minor input.', evidence: 'Methodology', evidenceKey: 'real', method: 'cis-1.0',
-          body: C.hbars(d.meta.cis_dimensions.map(function (x) { return { label: x.name, v: Math.round(x.weight * 100), tone: 'acc' }; }), { unit: '%', max: 25 }), source: 'Climactix Climate Intelligence Score methodology ' + esc(d.meta.cis_version) }) +
+        body = '<div class="grid">' + C.card({ cls: 'c5', title: 'Dimension weights', sub: 'Weights for ' + (s.sector ? s.sector.label : 'the default model') + '. Disclosure quality carries no weight.', evidence: 'Methodology', evidenceKey: 'real', method: s.version,
+          body: C.hbars(s.dimensions.map(function (x) { return { label: x.name, v: Math.round(x.weight * 100), tone: 'acc' }; }), { unit: '%', max: 30 }), source: 'Climactix Score methodology ' + esc(d.meta.cis_version) + ' · sector impact models ' + esc(d.meta.impact.version) + ' · <button class="linkbtn" data-go="impactintel?c=' + c.id + '&t=sectors">All 20 sector models</button>' }) +
           '<section class="panel c7"><div class="panel-h"><h3>Rules</h3></div><div class="panel-b"><ul class="os-rules">' + [
-            'Higher = stronger climate position. Risk scores in ORBIT run the other way (higher = more risk) and are inverted here.',
-            'Each indicator is typed — performance, exposure, preparedness, capacity or disclosure — so performance, exposure, preparedness and disclosure quality are never conflated.',
-            'Data quality factors: verified 1.0 · report disclosure 0.8 · modelled 0.7 · external dataset 0.6 · sector estimate 0.5. Confidence is the weight-averaged quality, with missing indicators contributing zero.',
-            'A dimension is rated if ≥ 50% of its indicator weight has data. The CIS is published only if rated dimensions carry ≥ 70% of the weight and at least one hard-data dimension (Environmental Performance or Financial Resilience) is rated.',
-            'Environmental performance compares verified carbon intensity with peers of the same business archetype (≥ 3) or, failing that, the broad sector (≥ 4, labelled as mixed business models).',
-            'Preparedness can lower an ORBIT risk score by at most 40%: a disclosed plan is not proof of effective action.',
-            'Missing data is never treated as zero; banks and insurers are not compared on operational emissions.'].map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div></section></div>' +
+            'Higher = stronger climate position. The score measures impact and performance — intensities, achieved change, exposure and efficiency — not the volume of reporting.',
+            'Seven dimensions with sector-specific weights (20 sector impact models). Disclosure quality and confidence are supporting measures with zero weight.',
+            'Absolute intensities are scored on fixed cross-sector anchors; relative positions use sector peers on the same unit. Fewer than three peers is a benchmark limitation: excluded from coverage, still lowering confidence.',
+            'Data quality factors: verified 1.0 · calculated 0.95 · report 0.8 · sensitivity 0.75 · modelled 0.7 · external 0.6 · sector estimate 0.5. Confidence is the weight-averaged quality, with missing indicators contributing zero.',
+            'A dimension is rated if ≥ 50% of its indicator weight has data and, for environmental, efficiency, transition and value-chain dimensions, at least one performance indicator. The score is published only if rated dimensions carry ≥ 70% of the weight, Environmental Performance is rated and Efficiency or Transition is rated.',
+            'Disclosed readiness (targets, plans, capex) is capped at 35% of the transition dimension, and preparedness can lower an ORBIT risk score by at most 40%: a plan is not proof of delivery.',
+            'Missing data is never treated as zero; banks and insurers are withheld until financed emissions can be verified.'].map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div></section></div>' +
           '<section class="panel"><div class="panel-h"><h3>Coverage across the universe</h3></div><div class="panel-b"><p class="note">' + d.meta.totals.cis_rated + ' of ' + d.meta.totals.companies + ' companies have a published CIS. VECTOR financial ratios run for ' + d.meta.totals.vector_financial + ' companies and emissions-only scenarios for ' + d.meta.totals.vector_emissions_only + '. ' + d.meta.totals.verified_financial + ' financial figures and ' + d.meta.totals.verified_ghg + ' GHG figures are analyst-verified. The full methodology, product integration matrix and data-gap report are generated with each build (CIS_METHODOLOGY.md, PRODUCT_INTEGRATION_MATRIX.md, DATA_GAP_REPORT.md).</p></div></section>';
       } else {
         var counts = c.nexus.quality_counts;

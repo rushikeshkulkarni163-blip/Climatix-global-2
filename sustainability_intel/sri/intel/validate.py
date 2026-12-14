@@ -5,10 +5,11 @@
 Independent re-checks (not reusing the build's code paths where possible):
   report        PDF present, SHA-256 recomputed and equal to the registry
   extraction    every verified value found again in the raw page text (PyMuPDF get_text)
+  impact        every reported operational value's row re-found in the raw text of its cited page
   metrics       value = reported × scale; USD = value × ECB rate; intensity recomputed
   evidence      every cited page within the document's page count
   products      all eight product outputs present for the company ID
-  scoring       CIS rules (coverage, hard-data, 1–100, grade) hold
+  scoring       CIS rules (coverage, env + efficiency/transition rated, 1–100, grade) hold
   scenarios     2030 gross cost recomputed by hand = stored VECTOR result
   ui            Terminal pages rendered without errors (from 13_Intelligence_OS/ui_qa.json)
 Deep validation for a sample of companies covering every sector, then the full repository.
@@ -59,6 +60,20 @@ def check_company(db, cid: str, man: dict, ui: dict) -> dict:
             res["notes"].append(f"{m.get('metric') or m.get('metric_key')}: '{v}' not found in raw text of p.{m['page']}")
     res["checks"]["extraction"] = found == total
     res["verified_values"] = total
+    # impact layer: every reported operational value's row and number are re-found in the raw page text
+    imp_ok, imp_n = True, 0
+    for m in q("SELECT * FROM impact_metrics WHERE company_id=? AND kind='reported' AND page IS NOT NULL", (cid,)):
+        imp_n += 1
+        txt = _norm(doc[m["page"] - 1].get_text()).replace(",", "").replace(" ", "")
+        nums = re.findall(r"\d[\d,]*\.?\d*", m["row_text"] or "")
+        hit = all(n.replace(",", "") in txt for n in nums)
+        if m["value_as_reported"]:
+            hit &= m["value_as_reported"].replace(",", "").replace(" ", "") in (m["row_text"] or "").replace(",", "").replace(" ", "")
+        if not hit:
+            imp_ok = False
+            res["notes"].append(f"impact {m['metric']} {m['fiscal_year']}: row not re-found on p.{m['page']}")
+    res["checks"]["impact"] = imp_ok
+    res["impact_values"] = imp_n
     ok = True
     for m in fin:
         if m["currency"] == "%":
@@ -78,11 +93,11 @@ def check_company(db, cid: str, man: dict, ui: dict) -> dict:
     cited = [m["page"] for m in fin + ghg] + [p for p in (r["page"] for r in q("SELECT page FROM esg_disclosures WHERE company_id=? AND page IS NOT NULL", (cid,)))]
     res["checks"]["evidence"] = all(1 <= p <= pages for p in cited)
     res["pages_cited"] = len(cited)
-    res["checks"]["products"] = set(out) == {"orbit", "vector", "prism", "atlas", "signal", "ledger", "nexus"} and all(out.values())
+    res["checks"]["products"] = set(out) == {"orbit", "vector", "prism", "atlas", "signal", "ledger", "nexus", "impact"} and all(out.values())
     s = q("SELECT * FROM cis_scores WHERE company_id=?", (cid,))[0]
     dims = {d["key"]: d for d in J(s["dimensions_json"])}
     if s["rated"]:
-        rule = 1 <= s["score"] <= 100 and s["rated_weight_pct"] >= 70 and (dims["performance"]["rated"] or dims["financial"]["rated"]) and bool(s["grade"])
+        rule = 1 <= s["score"] <= 100 and s["rated_weight_pct"] >= 70 and dims["env"]["rated"] and (dims["efficiency"]["rated"] or dims["transition"]["rated"]) and bool(s["grade"])
     else:
         rule = s["score"] is None
     res["checks"]["scoring"] = bool(rule) and len(dims) == 7
@@ -113,17 +128,18 @@ def run() -> None:
     names = {r["company_id"]: (r["name"], r["sector"]) for r in db.execute("SELECT company_id, name, sector FROM company_master")}
     ids = [r[0] for r in db.execute("SELECT company_id FROM cis_scores ORDER BY company_id")]
     results = {cid: check_company(db, cid, man, ui) for cid in ids}
-    keys = ["report", "extraction", "metrics", "evidence", "products", "scoring", "scenarios", "ui"]
+    keys = ["report", "extraction", "impact", "metrics", "evidence", "products", "scoring", "scenarios", "ui"]
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     L = ["# Validation report — Climate Intelligence OS", "", f"Run {now} by `python -m sri.intel.validate` over the repository database and the Terminal export.", "",
          "Each check is re-done independently of the build where possible: the PDF hash is recomputed, verified values are searched again in the raw page text, USD conversions are recomputed from ECB rates, the 2030 scenario cost is recomputed by hand, and UI results come from a browser run over every product page.", "",
          "| Check | What is verified |", "|---|---|",
          "| report | Official PDF present; SHA-256 recomputed and equal to the registry; source URL recorded |",
          "| extraction | Every analyst-verified GHG and financial value appears in the raw text of its cited page |",
+         "| impact | Every reported operational value (energy, water, waste, production, KPIs, prior-year GHG) — its table row's numbers re-found in the raw text of the cited page |",
          "| metrics | value = reported × unit scale; USD = value × ECB rate (recomputed for the fiscal period); intensity = Scope 1+2 ÷ revenue |",
          "| evidence | Every cited page exists in the document |",
-         "| products | ORBIT, VECTOR, PRISM, ATLAS, SIGNAL, LEDGER, NEXUS outputs present for the company ID (PULSE runs on these) |",
-         "| scoring | CIS within 1–100 with a grade, ≥ 70% rated weight and a hard-data dimension — or not rated with no score |",
+         "| products | ORBIT, VECTOR, PRISM, ATLAS, SIGNAL, LEDGER, NEXUS, IMPACT outputs present for the company ID (PULSE runs on these) |",
+         "| scoring | CIS within 1–100 with a grade, ≥ 70% rated weight, Environmental Performance rated and Efficiency or Transition rated — or not rated with no score |",
          "| scenarios | 1.5°C 2030 gross cost = verified Scope 1+2 × price; nothing modelled when emissions are not verified |",
          "| ui | All ten product pages render for the company with no script error, no undefined/NaN, and the company context carried |", "",
          f"## Deep validation — {len(SAMPLE)} companies across all sectors", "",

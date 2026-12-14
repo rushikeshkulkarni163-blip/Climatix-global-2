@@ -135,22 +135,24 @@ def test_cis_rules(data):
     rated = 0
     for c in data["companies"].values():
         s = c["cis"]
+        assert sum(s["weights"].values()) == pytest.approx(1.0)
         dims = {d["key"]: d for d in s["dimensions"]}
         if s["rated"]:
             rated += 1
             assert 1 <= s["score"] <= 100 and s["grade"]
             assert s["rated_weight_pct"] >= 70
-            assert dims["performance"]["rated"] or dims["financial"]["rated"], "CIS needs at least one hard-data dimension"
+            assert dims["env"]["rated"], "the score needs Environmental Performance"
+            assert dims["efficiency"]["rated"] or dims["transition"]["rated"]
         else:
             assert s["score"] is None and s["not_rated_reason"]
         if c["financial_sector"]:
-            assert not dims["performance"]["rated"], "banks/insurers are not compared on operational emissions"
+            assert not s["rated"], "banks/insurers: no verifiable financed-emissions intensity in the repository"
         assert s["confidence_band"] in ("High", "Medium", "Low")
     assert rated == data["meta"]["totals"]["cis_rated"]
 
 
 def test_disclosure_is_a_minor_input():
-    assert dict((k, w) for k, _, w in cis.DIMENSIONS)["disclosure"] <= 0.10
+    assert "disclosure" not in dict((k, w) for k, _, w in cis.DIMENSIONS), "disclosure quality is a supporting measure with zero weight"
 
 
 def test_prism_missing_is_not_greenwashing(data):
@@ -255,6 +257,6 @@ def test_api_portfolio(data):
 
 def test_api_methodology_and_sources():
     m = get("/api/v1/intel/methodology")
-    assert m["cis"]["rules"]["hard_data_dimensions"] == ["performance", "financial"]
+    assert m["cis"]["rules"]["performance_required"] == ["env", "efficiency", "transition", "value_chain"] and m["cis"]["rules"]["disclosure_weight"] == 0
     s = get("/api/v1/intel/sources")
     assert {e["key"] for e in s["external"]} == {"ecb_fx", "ndgain"} and all(re.fullmatch(r"[0-9a-f]{64}", e["sha256"]) for e in s["external"])

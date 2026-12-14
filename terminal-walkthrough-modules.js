@@ -194,6 +194,8 @@
   /* ── 03 · INTELLIGENCE SCORE ───────────────────────────────────── */
   X.view('score', function (ctx) {
     var c = D.company(X.state.company), ui = ctx.ui;
+    /* real-named companies: impact score from their published report (terminal-walkthrough-score-real.js) */
+    if (window.CXScoreReal && window.CXScoreReal.handles(c)) return window.CXScoreReal.render(ctx, c);
     ui.view = ui.view || 'public';
     ui.open = ui.open || { E: true };
     var pub = D.score(c.id), asd = D.score(c.id, 'assessed'), s = ui.view === 'assessed' ? asd : pub;

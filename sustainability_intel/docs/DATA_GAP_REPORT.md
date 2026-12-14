@@ -29,61 +29,61 @@ What the downloaded reports cannot support today, and what each product needs to
 
 | Company | Sector | Verified Scope 1+2 | Verified revenue | Verified EBITDA | Verified Scope 3 | CIS | Not rated because |
 |---|---|---|---|---|---|---|---|
-| Adani Green Energy | Energy & Power | yes | yes | no | yes | 75 | — |
-| Adani Ports and SEZ | Transportation & Logistics | yes | yes | yes | yes | 66 | — |
-| Allianz Group | Banking & Financial Services | yes | yes | no | yes | not rated | Environmental Performance; Financial Resilience |
-| Alphabet (Google) | Technology & Telecommunications | yes | no | no | yes | not rated | Environmental Performance; Financial Resilience |
-| Anglo American | Mining & Metals | no | yes | no | no | not rated | Environmental Performance; Financial Resilience |
-| Apple | Technology & Telecommunications | yes | yes | no | no | not rated | Environmental Performance; Financial Resilience |
-| AstraZeneca | Pharmaceuticals & Healthcare | yes | yes | yes | yes | 82 | — |
-| BASF | Manufacturing | yes | yes | no | no | 59 | — |
-| Bharti Airtel | Technology & Telecommunications | yes | yes | no | yes | not rated | Environmental Performance; Financial Resilience |
-| Bunge Global | Agriculture & Food Production | no | no | no | no | not rated | Environmental Performance; Financial Resilience |
-| Cipla | Pharmaceuticals & Healthcare | no | yes | yes | yes | 61 | — |
-| DBS Group Holdings | Banking & Financial Services | no | no | no | no | not rated | Environmental Performance; Financial Resilience |
-| DHL Group | Transportation & Logistics | yes | yes | EBIT only | no | 70 | — |
-| Delta Air Lines | Transportation & Logistics | yes | no | no | no | not rated | Environmental Performance; Financial Resilience |
-| Deutsche Telekom | Technology & Telecommunications | no | no | no | no | not rated | Environmental Performance; Financial Resilience |
-| Enel | Energy & Power | yes | yes | yes | no | 75 | — |
-| Equinor | Energy & Power | no | no | no | no | not rated | Environmental Performance; Financial Resilience |
-| GSK | Pharmaceuticals & Healthcare | yes | no | no | yes | not rated | Environmental Performance; Financial Resilience |
-| Godrej Properties | Infrastructure & Real Estate | no | yes | no | no | not rated | Environmental Performance; Financial Resilience |
-| H&M Group | Consumer & Retail | yes | yes | yes | no | 71 | — |
-| HDFC Bank | Banking & Financial Services | no | yes | no | yes | not rated | Environmental Performance; Financial Resilience |
-| Hapag-Lloyd | Transportation & Logistics | yes | yes | yes | yes | 49 | — |
-| Hindalco Industries | Mining & Metals | yes | yes | no | no | not rated | Environmental Performance; Financial Resilience |
-| Holcim | Manufacturing | yes | yes | no | yes | 61 | — |
-| ICICI Bank | Banking & Financial Services | no | yes | no | no | not rated | Environmental Performance; Financial Resilience |
-| ITC Limited | Consumer & Retail | no | yes | no | no | not rated | Environmental Performance; Financial Resilience |
-| InterGlobe Aviation (IndiGo) | Transportation & Logistics | yes | no | no | yes | not rated | Environmental Performance; Financial Resilience |
-| Larsen & Toubro | Infrastructure & Real Estate | yes | yes | no | yes | not rated | Environmental Performance; Financial Resilience |
-| Legal & General Group | Banking & Financial Services | yes | no | no | no | not rated | Environmental Performance; Financial Resilience |
-| Lufthansa Group | Transportation & Logistics | yes | yes | yes | no | 52 | — |
-| Mahindra & Mahindra | Manufacturing | yes | yes | no | no | 65 | — |
-| Microsoft | Technology & Telecommunications | no | no | no | no | not rated | Environmental Performance; Financial Resilience |
-| NTPC | Energy & Power | yes | yes | no | yes | 35 | — |
-| Nestlé | Consumer & Retail | yes | no | no | yes | not rated | Environmental Performance; Financial Resilience |
-| Novartis | Pharmaceuticals & Healthcare | yes | yes | EBIT only | yes | 71 | — |
-| Novo Nordisk | Pharmaceuticals & Healthcare | no | yes | yes | yes | 79 | — |
-| Olam Group | Agriculture & Food Production | no | yes | yes | no | 53 | — |
-| Prologis | Infrastructure & Real Estate | no | yes | no | yes | not rated | Environmental Performance; Financial Resilience |
-| Reliance Industries | Energy & Power | yes | yes | yes | no | 48 | — |
-| Rio Tinto | Mining & Metals | yes | yes | yes | yes | 71 | — |
-| Roche Holding | Pharmaceuticals & Healthcare | yes | yes | no | no | 72 | — |
-| Schneider Electric | Manufacturing | yes | yes | no | no | 87 | — |
-| Skanska | Infrastructure & Real Estate | yes | yes | EBIT only | yes | 63 | — |
-| Standard Chartered | Banking & Financial Services | yes | no | no | yes | not rated | Environmental Performance; Financial Resilience |
-| State Bank of India | Banking & Financial Services | yes | yes | no | yes | not rated | Environmental Performance; Financial Resilience |
-| Tata Motors | Manufacturing | yes | yes | yes | yes | 66 | — |
-| Tata Power | Energy & Power | yes | yes | yes | yes | 52 | — |
-| Tata Steel | Manufacturing | yes | yes | no | no | 41 | — |
-| Tesco | Consumer & Retail | yes | no | no | no | not rated | Environmental Performance; Financial Resilience |
-| UPL | Agriculture & Food Production | no | yes | no | no | not rated | Environmental Performance; Financial Resilience |
-| UltraTech Cement | Manufacturing | yes | yes | yes | yes | 44 | — |
-| Vedanta Limited | Mining & Metals | yes | yes | yes | no | 48 | — |
-| Walmart | Consumer & Retail | yes | no | no | yes | not rated | Environmental Performance; Financial Resilience |
-| Wipro | Technology & Telecommunications | yes | yes | EBIT only | yes | 66 | — |
-| Yara International | Agriculture & Food Production | yes | yes | yes | no | 53 | — |
+| Adani Green Energy | Energy & Power | yes | yes | no | yes | 55 | — |
+| Adani Ports and SEZ | Transportation & Logistics | yes | yes | yes | yes | 52 | — |
+| Allianz Group | Banking & Financial Services | yes | yes | no | yes | not rated | Environmental Performance; Financial Climate Resilience; Supply-Chain & Value-Chain Impact |
+| Alphabet (Google) | Technology & Telecommunications | yes | no | no | yes | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact |
+| Anglo American | Mining & Metals | no | yes | no | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| Apple | Technology & Telecommunications | yes | yes | no | no | not rated | Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| AstraZeneca | Pharmaceuticals & Healthcare | yes | yes | yes | yes | 88 | — |
+| BASF | Manufacturing | yes | yes | no | no | not rated | Financial Climate Resilience; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| Bharti Airtel | Technology & Telecommunications | yes | yes | no | yes | 56 | — |
+| Bunge Global | Agriculture & Food Production | no | no | no | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| Cipla | Pharmaceuticals & Healthcare | no | yes | yes | yes | not rated | Environmental Performance; Transition Performance & Readiness |
+| DBS Group Holdings | Banking & Financial Services | no | no | no | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| DHL Group | Transportation & Logistics | yes | yes | EBIT only | no | 66 | — |
+| Delta Air Lines | Transportation & Logistics | yes | no | no | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact |
+| Deutsche Telekom | Technology & Telecommunications | no | no | no | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| Enel | Energy & Power | yes | yes | yes | no | 71 | — |
+| Equinor | Energy & Power | no | no | no | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| GSK | Pharmaceuticals & Healthcare | yes | no | no | yes | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| Godrej Properties | Infrastructure & Real Estate | no | yes | no | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| H&M Group | Consumer & Retail | yes | yes | yes | no | not rated | Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| HDFC Bank | Banking & Financial Services | no | yes | no | yes | not rated | Environmental Performance; Financial Climate Resilience; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| Hapag-Lloyd | Transportation & Logistics | yes | yes | yes | yes | 40 | — |
+| Hindalco Industries | Mining & Metals | yes | yes | no | no | 36 | — |
+| Holcim | Manufacturing | yes | yes | no | yes | not rated | Financial Climate Resilience; Transition Performance & Readiness |
+| ICICI Bank | Banking & Financial Services | no | yes | no | no | not rated | Environmental Performance; Financial Climate Resilience; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| ITC Limited | Consumer & Retail | no | yes | no | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| InterGlobe Aviation (IndiGo) | Transportation & Logistics | yes | no | no | yes | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact |
+| Larsen & Toubro | Infrastructure & Real Estate | yes | yes | no | yes | 57 | — |
+| Legal & General Group | Banking & Financial Services | yes | no | no | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact |
+| Lufthansa Group | Transportation & Logistics | yes | yes | yes | no | 37 | — |
+| Mahindra & Mahindra | Manufacturing | yes | yes | no | yes | 48 | — |
+| Microsoft | Technology & Telecommunications | no | no | no | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| NTPC | Energy & Power | yes | yes | no | yes | 25 | — |
+| Nestlé | Consumer & Retail | yes | no | no | yes | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| Novartis | Pharmaceuticals & Healthcare | yes | yes | EBIT only | yes | 73 | — |
+| Novo Nordisk | Pharmaceuticals & Healthcare | no | yes | yes | yes | not rated | Environmental Performance; Transition Performance & Readiness |
+| Olam Group | Agriculture & Food Production | no | yes | yes | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| Prologis | Infrastructure & Real Estate | no | yes | no | yes | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Transition Performance & Readiness |
+| Reliance Industries | Energy & Power | yes | yes | yes | no | 43 | — |
+| Rio Tinto | Mining & Metals | yes | yes | yes | yes | 52 | — |
+| Roche Holding | Pharmaceuticals & Healthcare | yes | yes | no | no | 80 | — |
+| Schneider Electric | Manufacturing | yes | yes | no | no | 85 | — |
+| Skanska | Infrastructure & Real Estate | yes | yes | EBIT only | yes | 67 | — |
+| Standard Chartered | Banking & Financial Services | yes | no | no | yes | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| State Bank of India | Banking & Financial Services | yes | yes | no | yes | not rated | Environmental Performance; Financial Climate Resilience; Supply-Chain & Value-Chain Impact |
+| Tata Motors | Manufacturing | yes | yes | no | yes | 55 | — |
+| Tata Power | Energy & Power | yes | yes | yes | yes | 29 | — |
+| Tata Steel | Manufacturing | yes | yes | no | no | 32 | — |
+| Tesco | Consumer & Retail | yes | no | no | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact |
+| UPL | Agriculture & Food Production | no | yes | no | no | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| UltraTech Cement | Manufacturing | yes | yes | yes | yes | 24 | — |
+| Vedanta Limited | Mining & Metals | yes | yes | yes | no | 27 | — |
+| Walmart | Consumer & Retail | yes | no | no | yes | not rated | Environmental Performance; Financial Climate Resilience; Resource & Operational Efficiency; Supply-Chain & Value-Chain Impact; Transition Performance & Readiness |
+| Wipro | Technology & Telecommunications | yes | yes | EBIT only | yes | 81 | — |
+| Yara International | Agriculture & Food Production | yes | yes | yes | no | 41 | — |
 
 ## Reports pending retrieval (10)
 

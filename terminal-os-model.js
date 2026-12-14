@@ -16,7 +16,7 @@ window.CXOS = (function () {
   var DATA = null, loading = null, failed = null;
 
   function load() {
-    if (!loading) loading = fetch('terminal-intel-data.json?v=3', { cache: 'force-cache' }).then(function (r) {
+    if (!loading) loading = fetch('terminal-intel-data.json?v=5', { cache: 'force-cache' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (d) {
